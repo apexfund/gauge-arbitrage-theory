@@ -68,7 +68,7 @@ def compare_to_truth(p, seeds):
                 gap_interval=(gap_mean-gap_margin, gap_mean+gap_margin))
 
 def run_experiment(p, ratios, n_paths, seed, alpha=0.05):
-    """Calibrate on null paths, check false positives, and measure power."""
+    """Calibrate on zero-drift paths, check false positives, and measure power."""
     seed_groups = np.random.SeedSequence(seed).spawn(len(ratios)+1)
     seed_sets = [[int(x.generate_state(1)[0]) for x in group.spawn(n_paths)]
                  for group in seed_groups]
