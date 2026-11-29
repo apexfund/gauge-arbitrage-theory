@@ -67,9 +67,9 @@ def compare_to_truth(p, seeds):
                 mean_agreement=direction_agreement.mean(), mean_gap=gap_mean,
                 gap_interval=(gap_mean-gap_margin, gap_mean+gap_margin))
 
-def run_experiment(p, ratios, n_paths, seed, alpha=0.05):
+def run_experiment(p, deltas, n_paths, seed, alpha=0.05):
     """Calibrate on zero-drift paths, check false positives, and measure power."""
-    seed_groups = np.random.SeedSequence(seed).spawn(len(ratios)+1)
+    seed_groups = np.random.SeedSequence(seed).spawn(len(deltas)+1)
     seed_sets = [[int(x.generate_state(1)[0]) for x in group.spawn(n_paths)]
                  for group in seed_groups]
 
@@ -79,10 +79,10 @@ def run_experiment(p, ratios, n_paths, seed, alpha=0.05):
     null_check = run_paths(p_null, seed_sets[1])
 
     scores = {0.0: null_check}
-    for ratio, seeds in zip(ratios[1:], seed_sets[2:]):
-        scores[float(ratio)] = run_paths({**p, "delta": ratio*p["s"]}, seeds)
+    for delta, seeds in zip(deltas[1:], seed_sets[2:]):
+        scores[float(delta)] = run_paths({**p, "delta": delta}, seeds)
 
-    counts = np.array([np.sum(scores[float(ratio)] > cutoff) for ratio in ratios])
+    counts = np.array([np.sum(scores[float(delta)] > cutoff) for delta in deltas])
     power = counts/n_paths
     lower, upper = wilson_interval(power, n_paths)
     return dict(cutoff=cutoff, null_cal=null_cal, scores=scores,
